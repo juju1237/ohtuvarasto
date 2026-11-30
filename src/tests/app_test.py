@@ -37,6 +37,17 @@ class TestApp(unittest.TestCase):
         self.assertIn("100.0", teksti)
         self.assertEqual(len(varastot), 1)
 
+    def test_post_redirects_to_index(self):
+        vastaus = self.client.post(
+            "/varastot", data={"nimi": "Mehu", "tilavuus": "100"}
+        )
+        self.assertEqual(vastaus.status_code, 302)
+        self.assertEqual(vastaus.headers["Location"], "/")
+
+        vastaus = self.client.post("/varastot/1/lisaa", data={"maara": "1"})
+        self.assertEqual(vastaus.status_code, 302)
+        self.assertEqual(vastaus.headers["Location"], "/")
+
     def test_create_invalid(self):
         for nimi, tilavuus in [("", "10"), ("A", "0"), ("A", "-5"),
                                ("A", "abc"), ("A", "nan"), ("A", "")]:
@@ -59,6 +70,13 @@ class TestApp(unittest.TestCase):
         vastaus = self.muuta("lisaa", "11")
         self.assertIn("ei mahdu", vastaus.get_data(True))
         self.assertEqual(self.saldo(), 0)
+
+    def test_decimal_capacity_after_multiple_additions(self):
+        self.luo(tilavuus="0.3")
+        self.muuta("lisaa", "0.1")
+        vastaus = self.muuta("lisaa", "0.2")
+        self.assertNotIn("ei mahdu", vastaus.get_data(True))
+        self.assertAlmostEqual(self.saldo(), 0.3)
 
     def test_overtake_rejected(self):
         self.luo()
