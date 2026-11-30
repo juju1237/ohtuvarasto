@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <title>Varastot</title>
+  <style>
+    body { font-family: sans-serif; margin: 2em auto; max-width: 56em; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: .4em .6em; text-align: left; }
+    .flash { padding: .5em 1em; margin: .5em 0; border-radius: 4px; }
+    .error { background: #fdd; }
+    .success { background: #dfd; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>Varastot</h1>
+  {% with viestit = get_flashed_messages(with_categories=true) %}
+    {% for kategoria, viesti in viestit %}
+      <div class="flash {{ kategoria }}">{{ viesti }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <h2>Luo varasto</h2>
+  <form action="{{ url_for('luo_varasto') }}" method="post">
+    <label>Nimi <input type="text" name="nimi" required></label>
+    <label>Tilavuus
+      <input type="number" name="tilavuus" step="any" min="0" required>
+    </label>
+    <button type="submit">Luo</button>
+  </form>
+
+  <h2>Varastojen tilanne</h2>
+  {% if varastot %}
+  <table>
+    <thead>
+      <tr>
+        <th>Nimi</th><th>Tilavuus</th><th>Vapaa tila</th><th>Saldo</th>
+        <th>Lisää / ota</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for id, tiedot in varastot.items() %}
+      <tr>
+        <td>{{ tiedot.nimi }}</td>
+        <td>{{ tiedot.varasto.tilavuus }}</td>
+        <td>{{ tiedot.varasto.paljonko_mahtuu() }}</td>
+        <td>{{ tiedot.varasto.saldo }}</td>
+        <td>
+          <form class="inline" method="post"
+                action="{{ url_for('lisaa', varasto_id=id) }}">
+            <input type="number" name="maara" step="any" min="0" required>
+            <button type="submit">Lisää</button>
+          </form>
+          <form class="inline" method="post"
+                action="{{ url_for('ota', varasto_id=id) }}">
+            <input type="number" name="maara" step="any" min="0" required>
+            <button type="submit">Ota</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Ei varastoja.</p>
+  {% endif %}
+</body>
+</html>
