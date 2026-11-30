@@ -85,6 +85,14 @@ class TestApp(unittest.TestCase):
         self.assertIn("ei ole näin paljon", vastaus.get_data(True))
         self.assertEqual(self.saldo(), 5)
 
+    def test_decimal_overtake_rejected_with_tolerance(self):
+        self.luo(tilavuus="0.3")
+        self.muuta("lisaa", "0.1")
+        self.muuta("lisaa", "0.2")
+        vastaus = self.muuta("ota", "0.31")
+        self.assertIn("ei ole näin paljon", vastaus.get_data(True))
+        self.assertAlmostEqual(self.saldo(), 0.3)
+
     def test_invalid_amounts(self):
         self.luo()
         for toiminto in ("lisaa", "ota"):

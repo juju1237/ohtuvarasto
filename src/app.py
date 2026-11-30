@@ -67,7 +67,9 @@ def virhe_muutoksessa(varasto, maara, lisays):
         maara, varasto.paljonko_mahtuu(), rel_tol=0, abs_tol=1e-9
     ):
         return "Varastoon ei mahdu näin paljon."
-    if not lisays and maara > varasto.saldo:
+    if not lisays and maara > varasto.saldo and not math.isclose(
+        maara, varasto.saldo, rel_tol=0, abs_tol=1e-9
+    ):
         return "Varastossa ei ole näin paljon tavaraa."
     return None
 
